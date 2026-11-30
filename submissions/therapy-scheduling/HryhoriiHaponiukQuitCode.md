@@ -53,7 +53,72 @@
 
 ## Розробник
 
-—
+У команді я і PM, і розробник своєї реалізації: одна людина й один логін, тому файл здачі один (роль у «Даних» — `pm`).
+Нижче — моя здача як розробника. Посилання ведуть у репо розробника на коміт `main` на момент здачі, і він же стоїть під тегом `v1.0.0`:
+
+- Репо розробника: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling
+- SHA: 24be47b7318f76a5918288eef077665ce777e2e9
+- Прод-URL: https://therapy-scheduling-two.vercel.app
+- Staging-URL: https://therapy-scheduling-git-staging-hryhorii-haponiuk-s-projects.vercel.app
+
+### D0 — умова прийняття
+
+- `/api/health`: https://therapy-scheduling-two.vercel.app/api/health — `"sha":"24be47b7318f76a5918288eef077665ce777e2e9"`, `"db":"ok"`
+- Зелений прогін `smoke` на `main`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46501617843 (подія `status` на `24be47b`, job `prod`)
+- `accounts.zip` на SHA: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/accounts.zip
+- Ролі тестових акаунтів: адміністратор — admin@example.test, admin1@example.test, pm-admin@example.test; планувальник — scheduler1@example.test, scheduler2@example.test, pm-scheduler@example.test; терапевт — therapist1@example.test, therapist2@example.test, pm-therapist@example.test; без ролі — newuser1@example.test (ці самі акаунти є в базі проду й у базі staging)
+- Версія `next`: next@16.4.6
+
+### Середовища й реліз (трек A)
+
+- Гілка `staging`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/tree/staging
+- Зміни з `main` у `staging`: лише fast-forward (`git merge --ff-only`, runbook розділ 6); остання — `staging` = https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/commit/24be47b7318f76a5918288eef077665ce777e2e9
+- Змінна лише для гілки `staging`: `APP_ENV` (Preview → гілка `staging`) — поле `appEnv: "staging"` у `/api/health` staging; на інших preview — `null` (прогін 46498231684 нижче)
+- Проєкт Supabase для staging: `therapy-scheduling-staging`; supabaseRef staging: `fawhzyiplnqbqpdegbbu` (eu-west-1); supabaseRef проду: `jgrorsssbxzetijigwtx` (eu-central-1)
+- Міграції в базу staging через CI: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46501544706 — job `db-deploy-staging`: «Ціль міграцій: проєкт fawhzyiplnqbqpdegbbu (staging)», крок «Apply migrations» — success; `db-deploy` (прод) чекає на нього (`needs`). Файл: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/workflows/ci.yml#L129
+- Workflow smoke деплою: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/workflows/smoke.yml — job `deploy` бере адресу з `client_payload.url`, `scripts/smoke.mjs` додає заголовок `x-vercel-protection-bypass` із секрету `VERCEL_AUTOMATION_BYPASS_SECRET`
+- Зелений smoke на деплой staging: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46502047278 — `"appEnv":"staging"`, `"supabaseRef":"fawhzyiplnqbqpdegbbu"`, `"db":"ok"`, коміт `24be47b`
+- Smoke на деплой одного PR-preview: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46498231684 — preview PR #81, `"supabaseRef":"fawhzyiplnqbqpdegbbu"` (база staging, не прод), `"appEnv":null`
+- Доступ PM до staging: Vercel Authentication — Standard Protection (прод відкритий, preview і staging — лише для членів команди Vercel); PM — член команди, входить через Vercel; для зовнішньої людини — Share-посилання: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/docs/runbook.md#де-що
+- Реліз `v1.0.0`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/releases/tag/v1.0.0
+- Нотатки за категоріями: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/release.yml — «Нове для користувачів», «Виправлення», «Безпека й залежності», «Експлуатація», «Документація»; оновлення вимог — `skip-release-notes`
+- Прод на тегу: SHA тегу `v1.0.0` = `24be47b7318f76a5918288eef077665ce777e2e9` = `sha` у `/api/health` проду
+- Приймання PM перед тегом: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/issues/82#issuecomment-7290404966 (PM і розробник — одна людина; коментар опублікував агент на прохання PM, це позначено в самому коментарі)
+
+### Сигнали (трек B)
+
+- Крок алерту: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/workflows/smoke.yml#L92-L117 (job `prod`) і #L156 (job `deploy`) — `if: failure()`, токен і chat id із Secrets; без них — `::warning`, smoke не ламається
+- Навмисно червоний прогін: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46497239057 (дріл: хибний ключ на staging, «Алерт надіслано в Telegram.»); ще ручний прогін на staging до створення домену — https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46489385104 (404, алерт надіслано)
+- Знімок алерту: ⏳ додам окремим комітом (Telegram «ЧЕРВОНИЙ SMOKE», без chat id і токена)
+- Хто отримує алерт: Telegram-група алертів проєкту — черговий розробник і PM (одна людина); `smoke` і `onRequestError` пишуть туди ж
+- Трекер помилок: власний `onRequestError` → Telegram: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/src/instrumentation.ts
+- Дані моделі в трекері: без заголовків, cookie і тексту запиту — https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/src/instrumentation.ts#L12 (надсилаємо лише маршрут, назву помилки, digest, рядки стеку, деплой)
+- Подія навмисної помилки: ⏳ додам окремим комітом (маршрут `/api/ops/test-error` на staging, «ПОМИЛКА СЕРВЕРА» в Telegram)
+- Тестовий маршрут прибрано чи закрито: закрито — лише staging (`APP_ENV=staging`) і лише адміністратор, інакше 404: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/67, код https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/src/app/api/ops/test-error/route.ts#L13, тест `tests/ops-test-error.test.ts`
+- Журнал `llm.call`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/src/lib/ai/llm-log.ts — модель, затримка, токени (вхід/вихід), стан, fallback, версія промпту, id запиту, маршрут; виклик — `src/lib/intake.ts` (помічник картки клієнта)
+- Тест «без тексту користувача»: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/tests/llm-log.test.ts і зелений CI на `main`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46501544706
+
+### Інцидент-дріл (трек C)
+
+- Сценарій: хибне значення `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` лише для Preview → гілка `staging` (явно фальшиве, не справжній ключ) + Redeploy `staging`. Без міграцій і без видалення даних; прод і база проду не зачеплені
+- Сигнал і час: червоний smoke https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46497239057 — поломаний деплой Ready о 19:37:15 UTC, алерт о 19:37:31 UTC: від поломки до алерту 16 с. Дріл знайшов і непланову ваду: хибний алерт про прод о 19:39:08 (https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46497226019)
+- Профіль «лише пропонує»: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.claude/settings.incident.json (режим `plan`; `Edit`/`Write`, деплой, відкат, Promote, зміна змінних, `git push` заборонені; інструменти запису MCP Vercel і Supabase — поіменно) і загальний https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.claude/settings.json
+- MCP-конфіг: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.mcp.incident.json — Vercel `https://mcp.vercel.com` і Supabase з `read_only=true` і `project_ref=${SUPABASE_PROJECT_REF}` (на дрілі — ref staging), без токенів. Розбір ішов неінтерактивно (`claude -p`), тому обидва MCP були `needs-auth`: агент працював з прогонами GitHub Actions, `git` і кодом (записано в заголовку стенограми й у runbook)
+- Стенограма розбору: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/docs/incidents/2026-11-30-staging-publishable-key-rca.md — дослівно, із заголовком; спроба агента записати файл отримала відмову
+- Виправлення людиною, не агентом розбору: розробник видалив перевизначення змінної у Vercel і зробив fast-forward `staging` (основна сесія Claude Code за вказівкою розробника, не профіль «лише пропонує»); smoke staging зелений — https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46499426254 (19:49:38 UTC, відновлення за 12 хв 7 с від алерту). Хибний алерт про прод — https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/81
+- Postmortem: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/docs/incidents/2026-11-30-staging-publishable-key.md
+- Runbook: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/docs/runbook.md
+- Дія з postmortem → перевірка: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/81 (посилається на дріл #77; postmortem посилається на PR) — тест `tests/smoke-workflow.test.ts` у job `app`: на старій умові 2 з 3 червоні, CI PR зелений https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46498194210
+- Розбір PM: не надходило (PM і розробник — одна людина)
+
+### Ланцюг постачання (трек D)
+
+- `dependabot.yml`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/dependabot.yml — npm і github-actions, щотижня, cooldown 7 днів (мажорні — 30), групи; без мажорних оновлень стеку з AGENTS.md
+- Dependabot запускався: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/80 (група npm-minor-and-patch, 18 оновлень); закритий https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/71 (ERESOLVE) → закріплення в https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/76
+- `.npmrc`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.npmrc — `min-release-age=7`
+- Дії за SHA: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/blob/24be47b7318f76a5918288eef077665ce777e2e9/.github/workflows/smoke.yml#L77 — `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` (так само в усіх workflow)
+- Push protection і CodeQL: push protection увімкнено (Settings → Code security); CodeQL (default setup) на `main`: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/actions/runs/46501542792
+- `next` ≥ 16.4.5: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling/pull/65 — next 16.4.6, злитий, CI зелений
 
 ## Бонус
 
