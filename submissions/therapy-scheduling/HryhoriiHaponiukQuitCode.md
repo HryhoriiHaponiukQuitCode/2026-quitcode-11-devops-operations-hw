@@ -35,13 +35,13 @@
   - @maryan-qc: staging https://therapy-scheduling-git-staging-mandrushchak-4349s-projects.vercel.app, сценарій ✅, підпис https://github.com/maryan-qc/therapy-scheduling/issues/75#issuecomment-7175074613
   - @SnatchPlay: staging https://therapy-scheduling-git-staging-snatchplays-projects.vercel.app, сценарій ✅, підпис https://github.com/SnatchPlay/therapy-scheduling/pull/102#issuecomment-7185938555
   - @pavmys: staging https://therapy-scheduling-git-staging-pavlom2901-9007s-projects.vercel.app, сценарій ✅, підпис https://github.com/pavmys/therapy-scheduling/pull/80#issuecomment-7280859347 (перший прогін 26.11 виявив, що staging пише в базу проду, — після виправлення окрема база підтверджена: клієнт зі staging на проді відсутній)
-  - @markkern-hyra: не прийнято: «реліз-кандидат на staging» не надходив, гілки staging немає, 2026-11-26
-- Відхилення від вимог: відхилень у продукті немає (усі 7 кроків пройшли на staging @maryan-qc, @SnatchPlay і @pavmys). Відхилення середовища в @pavmys (staging на базі проду, потім без слотів) повідомлено розробнику в чаті й виправлено до підпису; дрібниці про повідомлення успіху — у підписах
+  - @markkern-hyra: staging https://therapy-scheduling-git-staging-mkernytskyi-8489s-projects.vercel.app, сценарій ✅, підпис https://github.com/markkern-hyra/therapy-scheduling/pull/61#issuecomment-7280928683
+- Відхилення від вимог: відхилень у продукті немає (усі 7 кроків пройшли на staging усіх чотирьох розробників: @maryan-qc, @SnatchPlay, @pavmys, @markkern-hyra). Відхилення середовища в @pavmys (staging на базі проду, потім без слотів) повідомлено розробнику в чаті й виправлено до підпису; дрібниці про повідомлення успіху — у підписах
 - Розбір postmortem і runbook:
   - @maryan-qc: https://github.com/maryan-qc/therapy-scheduling/pull/73#issuecomment-7174684592
   - @SnatchPlay: https://github.com/SnatchPlay/therapy-scheduling/pull/100#issuecomment-7174684081
   - @pavmys: https://github.com/pavmys/therapy-scheduling/pull/80#issuecomment-7277762758
-  - @markkern-hyra: не прийнято: postmortem не надходив, 2026-11-25
+  - @markkern-hyra: не прийнято: postmortem не надходив, 2026-11-30
 - Повідомлення клієнту про інцидент: https://github.com/HryhoriiHaponiukQuitCode/therapy-scheduling-spec/blob/6bb583127fc750cebc4ac5b1429b6441e58625a7/docs/incident-message.md — за postmortem @SnatchPlay (дріл 22.11 на staging)
 
 ### Готовність до demo day і вартість (трек C)
